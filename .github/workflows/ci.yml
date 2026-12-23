@@ -1,0 +1,40 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        symfony: ['7.4.*', '8.*']
+    name: PHP 8.5 / Symfony ${{ matrix.symfony }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2.41.0
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        env:
+          SYMFONY: ${{ matrix.symfony }}
+        run: |
+          composer update --no-interaction --no-progress --prefer-dist \
+            --with="symfony/config:$SYMFONY" \
+            --with="symfony/dependency-injection:$SYMFONY" \
+            --with="symfony/http-kernel:$SYMFONY" \
+            --with="symfony/options-resolver:$SYMFONY" \
+            --with="symfony/twig-bundle:$SYMFONY" \
+            --with="symfony/framework-bundle:$SYMFONY"
+      - run: composer check
+      - run: php examples/render.php
