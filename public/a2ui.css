@@ -17,3 +17,7 @@
 .a2ui [data-justify="spaceAround"] { justify-content: space-around; }
 .a2ui [data-justify="spaceEvenly"] { justify-content: space-evenly; }
 .a2ui [data-justify="stretch"] > * { flex-grow: 1; }
+.a2ui :is(input[type="text"], textarea) { box-sizing: border-box; display: block; width: 100%; padding: .5rem; }
+.a2ui .a2ui-button { padding: .5rem .875rem; border-radius: .375rem; cursor: pointer; }
+.a2ui .a2ui-primary { background: #194fbc; color: white; border: 1px solid #194fbc; }
+.a2ui .a2ui-borderless { background: none; color: inherit; border: 1px solid transparent; }

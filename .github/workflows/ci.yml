@@ -14,7 +14,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        symfony: ['7.4.*', '8.*']
+        include:
+          - symfony: '7.4.*'
+            ai: '0.15.*'
+          - symfony: '8.*'
+            ai: '1.0.0-BETA1'
     name: PHP 8.5 / Symfony ${{ matrix.symfony }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -27,9 +31,14 @@ jobs:
           tools: composer:v2
       - name: Install dependencies
         env:
+          AI_VERSION: ${{ matrix.ai }}
           SYMFONY: ${{ matrix.symfony }}
         run: |
           composer update --no-interaction --no-progress --prefer-dist \
+            --with="symfony/ai-platform:$AI_VERSION" \
+            --with="symfony/form:$SYMFONY" \
+            --with="symfony/http-foundation:$SYMFONY" \
+            --with="symfony/security-csrf:$SYMFONY" \
             --with="symfony/config:$SYMFONY" \
             --with="symfony/dependency-injection:$SYMFONY" \
             --with="symfony/http-kernel:$SYMFONY" \

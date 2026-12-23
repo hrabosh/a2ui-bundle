@@ -6,10 +6,10 @@ The development package is available from the GitHub repository. Until a release
 
 ```sh
 composer config repositories.hrabosh-a2ui vcs https://github.com/hrabosh/a2ui-bundle
-composer require 'hrabosh/a2ui-bundle:dev-feat/a2ui-symfony-renderer'
+composer require 'hrabosh/a2ui-bundle:dev-feat/catalog-ai-interactive-forms' symfony/twig-bundle
 ```
 
-After the initial pull request is merged, use `dev-main` instead. Commit the application's lock file. Check `config/bundles.php` for both bundles and add any missing entries.
+Once these features land on `main`, use `dev-main`. Commit the application's lock file. **Upgrading from the first renderer?** Require `symfony/twig-bundle` explicitly in the application for HTML rendering. It is now optional so a server can expose the catalog without installing TwigBundle. Check `config/bundles.php` for both bundles and add any missing entries.
 
 ```php
 return [
@@ -19,7 +19,7 @@ return [
 ];
 ```
 
-The renderer works without custom configuration. To add the optional layout styles, run `php bin/console assets:install public` and load `/bundles/hrabosha2ui/a2ui.css` from the host layout. Adjust that URL for applications served from a subdirectory. Override the bundle templates under `templates/bundles/HraboshA2uiBundle/` if needed.
+The renderer works without custom configuration. [Configure Symfony AI or interactive forms](interactive.md) separately. To add the optional layout styles, run `php bin/console assets:install public` and load `/bundles/hrabosha2ui/a2ui.css` from the host layout. Adjust that URL for applications served from a subdirectory. Override the bundle templates under `templates/bundles/HraboshA2uiBundle/` if needed.
 
 ## Rendering
 
@@ -69,6 +69,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
     catalogId: 'example.org:desk',
     name: 'OpenTasks',
     template: 'dashboard/open_tasks.html.twig',
+    description: 'Shows the number of open tasks for the signed-in user.',
 )]
 final readonly class OpenTasks implements ComponentInterface
 {
@@ -81,6 +82,7 @@ final readonly class OpenTasks implements ComponentInterface
         $resolver->setRequired('days');
         $resolver->setAllowedTypes('days', 'int');
         $resolver->setAllowedValues('days', [7, 30]);
+        $resolver->setInfo('days', 'Number of days to include from today.');
     }
 
     public function getContext(array $options): array
@@ -144,7 +146,7 @@ The final graph must be a single tree rooted at `root`. Each component ID matche
 
 Bindings support object keys, zero-based list indices and the `~0` and `~1` escapes. Pointers are limited to 1024 bytes and 32 segments. Text bindings must resolve to strings. Missing values fail instead of silently appearing as zero or blank.
 
-This profile excludes actions, input controls, media, dynamic list templates, weights, functions, metadata, surface deletion and progressive rendering. Unknown fields in rendered components and unsupported operations raise `InvalidSurface`. The renderer does not call an AI provider, generate prompts, persist layouts or execute model-generated code.
+`SurfaceRendererInterface` and `a2ui_surface()` are read-only. For `TextField`, `CheckBox` and `Button`, use [interactive forms](interactive.md#handle-a-form). This profile excludes media, dynamic list templates, weights, functions, metadata, surface deletion and progressive rendering. Unknown fields in rendered components and unsupported operations raise `InvalidSurface`. The renderer does not call an AI provider, generate prompts, persist layouts or execute model-generated code.
 
 ### Optional limits
 
@@ -160,8 +162,8 @@ These settings limit the input size, component count and final tree depth respec
 
 ## Development
 
-Use PHP 8.5 with Composer 2. Run `composer install` in a checkout, then `composer check`. The checks cover Composer metadata, PHPUnit, PHPStan at its highest level and PHP CS Fixer with PSR-12. The CI matrix exercises Symfony 7.4 and 8.x.
+Use PHP 8.5 with Composer 2. Run `composer install` in a checkout, then `composer check`. The checks cover Composer metadata, PHPUnit, PHPStan at its highest level and PHP CS Fixer with PSR-12. The CI matrix pairs Symfony 7.4 with Symfony AI Platform 0.15 and Symfony 8.x with 1.0.0-BETA1. The tests use scripted responses and require no model credentials. They exercise generated JSON Schema with Opis and submit a native form using the CSRF token from rendered HTML.
 
-`php examples/render.php` writes an HTML fragment to stdout. The standalone example wires internal services for convenience. Applications should depend on `SurfaceRendererInterface`, `InvalidSurface`, `AsA2uiComponent`, `ComponentInterface` and the documented Twig function. Classes marked `@internal` may change.
+`php examples/render.php` writes an HTML fragment to stdout. The standalone example wires internal services for convenience. Applications should depend on `SurfaceRendererInterface`, `InvalidSurface`, `AsA2uiComponent`, `ComponentInterface` and the documented Twig function. See the [integration guide](interactive.md) for the public catalog, generator and form interfaces. Classes marked `@internal` may change.
 
 Protocol references include the [A2UI 1.0 specification](https://a2ui.org/specification/v1.0-a2ui/), [message schemas](https://a2ui.org/specification/v1.0/schemas/) and [Basic catalog guide](https://a2ui.org/specification/v1.0-basic-catalog-implementation-guide/).

@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Hrabosh\A2uiBundle\Tests\Integration;
 
+use Hrabosh\A2uiBundle\AI\SurfaceGeneratorInterface;
+use Hrabosh\A2uiBundle\Catalog\CatalogInterface;
+use Hrabosh\A2uiBundle\Form\SurfaceFormFactoryInterface;
 use Hrabosh\A2uiBundle\HraboshA2uiBundle;
 use Hrabosh\A2uiBundle\SurfaceRendererInterface;
+use Symfony\AI\Platform\PlatformInterface;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
@@ -26,12 +30,27 @@ final class FixtureKernel extends Kernel
     public function registerContainerConfiguration(LoaderInterface $loader): void
     {
         $loader->load(static function (ContainerBuilder $container): void {
-            $container->loadFromExtension('framework', ['test' => true, 'secret' => 'fixture-only']);
+            $container->loadFromExtension('framework', [
+                'test' => true,
+                'secret' => 'fixture-only',
+                'form' => true,
+                'csrf_protection' => true,
+                'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
+            ]);
             $container->loadFromExtension('twig', [
                 'strict_variables' => true,
                 'default_path' => __DIR__ . '/templates',
             ]);
-            $container->loadFromExtension('hrabosh_a2ui', ['max_depth' => 6]);
+            $container->register('fixture.platform', PlatformInterface::class)->setSynthetic(true)->setPublic(true);
+            $container->loadFromExtension('hrabosh_a2ui', [
+                'max_depth' => 6,
+                'forms' => true,
+                'ai' => ['platform' => 'fixture.platform', 'model' => 'fixture-model'],
+            ]);
+            $container->setAlias('fixture.forms', SurfaceFormFactoryInterface::class)->setPublic(true);
+            $container->setAlias('fixture.catalog', CatalogInterface::class)->setPublic(true);
+            $container->setAlias('fixture.generator', SurfaceGeneratorInterface::class)->setPublic(true);
+            $container->setAlias('fixture.stack', 'request_stack')->setPublic(true);
             $container->register(Badge::class, Badge::class)->setAutoconfigured(true)->setPublic(true);
             $container->setAlias('fixture.renderer', SurfaceRendererInterface::class)->setPublic(true);
             $container->setAlias('fixture.twig', 'twig')->setPublic(true);
