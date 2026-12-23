@@ -11,8 +11,11 @@ use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Hrabosh\A2uiBundle\Doctrine\DoctrineSource;
 use Hrabosh\A2uiBundle\Doctrine\Field;
+use Hrabosh\A2uiBundle\View\ViewContext;
+use Hrabosh\A2uiBundle\View\ViewParameters;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 #[ORM\Entity]
 final class Purchase
@@ -20,7 +23,7 @@ final class Purchase
     public function __construct(
         #[ORM\Id, ORM\Column, Field]
         public int $id,
-        #[ORM\Column]
+        #[ORM\Column, Field(permission: 'TENANT', exposeToAi: false)]
         public int $tenant,
         #[ORM\Column, Field(filterable: true, searchable: true, groupable: true)]
         public string $city,
@@ -33,6 +36,7 @@ final class Purchase
 final class DoctrineSourceTest extends TestCase
 {
     private DoctrineSource $source;
+    private \Doctrine\ORM\QueryBuilder $scope;
 
     protected function setUp(): void
     {
@@ -45,7 +49,20 @@ final class DoctrineSourceTest extends TestCase
         }
         $manager->flush();
         $scope = $manager->createQueryBuilder()->select('p')->from(Purchase::class, 'p')->where('p.tenant = :tenant')->setParameter('tenant', 1);
+        $this->scope = $scope;
         $this->source = new DoctrineSource($scope);
+    }
+
+    public function testPrivateSchemaAndContextualFilters(): void
+    {
+        $checker = $this->createStub(AuthorizationCheckerInterface::class);
+        $checker->method('isGranted')->willReturn(true);
+        $parameters = new ViewParameters(new ViewContext('north', 'me', 'Brno'), new \DateTimeImmutable());
+        $source = new DoctrineSource($this->scope, $checker, $parameters);
+        self::assertArrayHasKey('tenant', $source->schema());
+        self::assertArrayNotHasKey('tenant', $source->aiSchema());
+        self::assertSame(2, $source->query(['filters' => ['city' => '@currentBranch']])['total']);
+        self::assertSame(1, $source->query(['ranges' => ['city' => ['from' => 'P']]])['total']);
     }
 
     public function testScopeProjectionStablePagingAndFullSetAggregates(): void

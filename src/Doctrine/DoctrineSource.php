@@ -6,6 +6,8 @@ namespace Hrabosh\A2uiBundle\Doctrine;
 
 use Doctrine\ORM\QueryBuilder;
 use Hrabosh\A2uiBundle\Data\QueryableSourceInterface;
+use Hrabosh\A2uiBundle\View\ViewParameters;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** Create per request from a pre-authorized single-root SELECT with WHERE constraints. */
 final readonly class DoctrineSource implements QueryableSourceInterface
@@ -18,7 +20,7 @@ final readonly class DoctrineSource implements QueryableSourceInterface
     private string $identifier;
     private QueryBuilder $scope;
 
-    public function __construct(QueryBuilder $scope)
+    public function __construct(QueryBuilder $scope, ?AuthorizationCheckerInterface $authorization = null, private ?ViewParameters $parameters = null)
     {
         if (1 !== count($scope->getRootEntities()) || $scope->getDQLPart('join') || $scope->getDQLPart('groupBy')
             || $scope->getDQLPart('having') || null !== $scope->getMaxResults() || $scope->getFirstResult()) {
@@ -34,6 +36,10 @@ final readonly class DoctrineSource implements QueryableSourceInterface
         $metadata = $scope->getEntityManager()->getClassMetadata($scope->getRootEntities()[0]);
         $this->identifier = $metadata->getSingleIdentifierFieldName();
         $class = new \ReflectionClass($metadata->getName());
+        $resource = $class->getAttributes(Resource::class)[0] ?? null;
+        if (null !== $resource && !$authorization?->isGranted($resource->newInstance()->permission, $metadata->getName())) {
+            throw new \DomainException('Access to this source is not granted.');
+        }
         $fields = $schema = [];
         foreach ($metadata->getFieldNames() as $name) {
             if (!$class->hasProperty($name)) {
@@ -44,6 +50,9 @@ final readonly class DoctrineSource implements QueryableSourceInterface
                 continue;
             }
             $field = $attribute->newInstance();
+            if (null !== $field->permission && !$authorization?->isGranted($field->permission, $metadata->getName())) {
+                continue;
+            }
             $type = $metadata->getTypeOfField($name);
             $number = in_array($type, ['integer', 'smallint', 'bigint', 'float', 'decimal'], true);
             if ((!$number && !in_array($type, ['string', 'ascii_string', 'text', 'boolean'], true))
@@ -51,7 +60,7 @@ final readonly class DoctrineSource implements QueryableSourceInterface
                 throw new \InvalidArgumentException('Unsupported field or aggregation: ' . $name);
             }
             $fields[$name] = $field;
-            $schema[$name] = ['type' => $type] + get_object_vars($field);
+            $schema[$name] = ['type' => $type] + array_diff_key(get_object_vars($field), ['permission' => true, 'exposeToAi' => true]);
         }
         if (!isset($fields[$this->identifier])) {
             throw new \InvalidArgumentException('Expose a single scalar identifier.');
@@ -63,6 +72,12 @@ final readonly class DoctrineSource implements QueryableSourceInterface
     public function schema(): array
     {
         return $this->schema;
+    }
+
+    /** @return array<string, mixed> */
+    public function aiSchema(): array
+    {
+        return array_intersect_key($this->schema, array_filter($this->fields, static fn (Field $field): bool => $field->exposeToAi));
     }
 
     public function read(): array
@@ -78,11 +93,12 @@ final readonly class DoctrineSource implements QueryableSourceInterface
         $direction = $input['direction'] ?? 'asc';
         $groups = $input['groups'] ?? [];
         $filters = $input['filters'] ?? [];
+        $ranges = $input['ranges'] ?? [];
         $search = $input['query'] ?? '';
-        if (array_diff_key($input, array_flip(['page', 'size', 'sort', 'direction', 'groups', 'filters', 'query']))
+        if (array_diff_key($input, array_flip(['page', 'size', 'sort', 'direction', 'groups', 'filters', 'query', 'ranges']))
             || !is_int($page) || $page < 1 || $page > 1000000 || !is_int($size) || $size < 1 || $size > 100
             || (null !== $sort && (!is_string($sort) || !($this->fields[$sort]->sortable ?? false)))
-            || !in_array($direction, ['asc', 'desc'], true) || !is_array($filters)
+            || !in_array($direction, ['asc', 'desc'], true) || !is_array($filters) || !is_array($ranges)
             || !is_array($groups) || !array_is_list($groups) || count($groups) > 5
             || !is_string($search) || strlen($search) > 512) {
             throw new \InvalidArgumentException('Invalid query options.');
@@ -95,7 +111,23 @@ final readonly class DoctrineSource implements QueryableSourceInterface
             if (!($this->fields[$field]->filterable ?? false) || !is_scalar($value) || strlen((string) $value) > 512) {
                 throw new \InvalidArgumentException('Invalid filter.');
             }
+            if (is_string($value) && null !== $this->parameters) {
+                $value = $this->parameters->resolve($value);
+            }
             $query->andWhere($root . $field . ' = :a2ui_f_' . $field)->setParameter('a2ui_f_' . $field, $value);
+        }
+        foreach ($ranges as $field => $bounds) {
+            if (!($this->fields[$field]->filterable ?? false) || !is_array($bounds) || !$bounds || array_diff_key($bounds, ['from' => true, 'to' => true])) {
+                throw new \InvalidArgumentException('Invalid range.');
+            }
+            foreach ($bounds as $side => $value) {
+                if (!is_string($value) || strlen($value) > 128) {
+                    throw new \InvalidArgumentException('Invalid bound.');
+                }
+                $param = 'a2ui_' . $side . '_' . $field;
+                $operator = 'from' === $side ? ' >= :' : ' <= :';
+                $query->andWhere($root . $field . $operator . $param)->setParameter($param, $this->parameters?->resolve($value) ?? $value);
+            }
         }
         $columns = $searchable = [];
         $stats = ['COUNT(' . $root . $this->identifier . ') AS a2ui_count'];

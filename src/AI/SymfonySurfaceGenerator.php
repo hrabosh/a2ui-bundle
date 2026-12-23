@@ -35,6 +35,7 @@ final readonly class SymfonySurfaceGenerator implements SurfaceGeneratorInterfac
         private CatalogInterface $catalog,
         private SurfaceDecoder $decoder,
         private TreeBuilder $builder,
+        private ?GenerationBudget $budget = null,
     ) {
     }
 
@@ -48,7 +49,16 @@ final readonly class SymfonySurfaceGenerator implements SurfaceGeneratorInterfac
         $schema = json_encode($this->catalog->schema($actions), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
         $instructions = self::SYSTEM . ([] === $actions ? '' : "\n" . self::FORM) . "\n" . $schema;
         $messages = new MessageBag(Message::forSystem($instructions), Message::ofUser($request));
-        $json = $this->platform->invoke($this->model, $messages)->asText();
+        $settle = $this->budget?->reserve(strlen($instructions) + strlen($request) + 256);
+        try {
+            $options = null === $this->budget ? [] : ['max_tokens' => $this->budget->maxOutput];
+            $json = $this->platform->invoke($this->model, $messages, $options)->asText();
+        } finally {
+            // Provider-independent platforms do not guarantee usage metadata.
+            if (null !== $settle) {
+                $settle(null, null);
+            }
+        }
 
         // No Twig, getContext(), handlers or follow-up calls while validating model output.
         $surface = $this->decoder->decode($json, inlineOnly: true);

@@ -15,6 +15,8 @@ final readonly class Field
         public bool $searchable = false,
         public bool $groupable = false,
         public array $aggregates = [],
+        public ?string $permission = null,
+        public bool $exposeToAi = true,
     ) {
         if (array_diff($aggregates, ['sum', 'avg', 'min', 'max'])) {
             throw new \InvalidArgumentException('Unsupported aggregate.');

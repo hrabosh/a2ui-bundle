@@ -6,6 +6,8 @@ Build [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) views from Symfony c
 
 [Query Doctrine entities](docs/doctrine.md) with an optional attribute-based schema, server-side paging and aggregates.
 
+[Private views, field permissions, parameters and AI budgets](docs/private-views.md)
+
 [Install with Composer](docs/index.md#installation) · [Try the public playground](https://a2ui-symfony-playground.divinelapwing7.chatgpt.site) · [Add interactive dashboards](https://github.com/hrabosh/a2ui-ux)
 
 ## Try it locally

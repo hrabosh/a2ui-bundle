@@ -28,6 +28,8 @@
         "symfony/cache": "^7.4 || ^8.0",
         "symfony/form": "^7.4 || ^8.0",
         "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/rate-limiter": "^7.4 || ^8.0",
+        "symfony/security-core": "^7.4 || ^8.0",
         "symfony/security-csrf": "^7.4 || ^8.0",
         "symfony/twig-bundle": "^7.4 || ^8.0"
     },
@@ -56,6 +58,8 @@
         ]
     },
     "suggest": {
+        "symfony/security-core": "Enforce Doctrine resource and field permissions with Symfony voters.",
+        "symfony/rate-limiter": "Enable generation limits and usage reservations.",
         "doctrine/orm": "Query allowlisted entity fields with DoctrineSource (^3.8).",
         "symfony/twig-bundle": "Provides the Symfony Twig integration for HTML rendering (^7.4 or ^8.0).",
         "symfony/ai-platform": "Generate surfaces with a Symfony AI platform (^0.15 or ^1.0@beta).",
