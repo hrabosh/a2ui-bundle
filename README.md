@@ -6,18 +6,41 @@ Build [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) views from Symfony c
 
 ## Try it locally
 
-In a checkout with development dependencies, run
+From the project root, choose either Docker Compose or a local PHP installation.
+
+### Docker Compose
+
+Use this option if the default PHP on your machine is older than 8.5.
 
 ```sh
-composer install
-php examples/render.php
-composer check
-php -S 127.0.0.1:8080 -t public examples/feedback.php
+docker compose up --build
 ```
+
+The container installs its own dependencies with PHP 8.5 and binds to localhost. The first build needs internet access. No host PHP, Composer or shared `vendor/` directory is required. Rebuild after changing source files. Press Ctrl+C to stop the demo.
+
+### Local PHP 8.5+
+
+Use the same PHP binary for Composer and the server. The demo needs development dependencies. With PHP 8.5 as the default CLI, run
+
+```sh
+php -v
+composer install && php -S 127.0.0.1:8080 -t public examples/feedback.php
+```
+
+If PHP 8.5 is installed alongside another default PHP version and Composer is a PHP executable or PHAR, use
+
+```sh
+php8.5 "$(command -v composer)" install && \
+    php8.5 -S 127.0.0.1:8080 -t public examples/feedback.php
+```
+
+If installation fails, resolve the first Composer error before starting the server. A missing `vendor/autoload.php` usually means installation did not complete.
+
+### Try the form
 
 Open [the local demo](http://127.0.0.1:8080/) and try **Preview** or **Cancel**. The [example form](examples/feedback.json) comes from an offline Symfony AI test platform. Symfony validates the POST and returns the selected event as JSON. No data goes to a provider. Run this demo on loopback only.
 
-The [CLI example](examples/dashboard.json) creates a card, attaches a list and changes the counter to “2 open tasks” using a data update. The tests also boot a real Symfony kernel and exercise a [custom component](tests/Integration/Badge.php).
+For a local PHP checkout, run `php examples/render.php` to try the [CLI example](examples/dashboard.json) and `composer check` to run the [quality checks](docs/index.md#development).
 
 ## Use it in an application
 
