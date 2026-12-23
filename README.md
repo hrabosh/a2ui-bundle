@@ -88,3 +88,27 @@ An explicit list of allowed events switches generation to interactive mode. [The
 - [MIT license](LICENSE)
 
 This independent community project consumes the [A2UI specification](https://a2ui.org/specification/v1.0/schemas/). It has no affiliation with the A2UI or Symfony teams.
+
+## Optional dashboards
+
+[hrabosh/a2ui-ux](https://github.com/hrabosh/a2ui-ux) provides an optional catalog of dashboard widgets, a Symfony UX Twig Component and a Stimulus controller. The core renderer works independently of these packages.
+
+Register a read-only data provider on an autoconfigured service or tag a service with `hrabosh_a2ui.data_source` and a unique `name`. Source names match `[a-z][a-z0-9_-]{0,63}`.
+
+```php
+use Hrabosh\A2uiBundle\Attribute\AsA2uiDataSource;
+use Hrabosh\A2uiBundle\Data\DataSourceInterface;
+
+#[AsA2uiDataSource('orders')]
+final readonly class Orders implements DataSourceInterface
+{
+    public function read(): array
+    {
+        return ['rows' => []];
+    }
+}
+```
+
+Inject `Hrabosh\A2uiBundle\Data\DataSourceRegistry` to discover registered names with `names()` or resolve a single provider with `get('orders')`. Unknown names return null. Duplicate or malformed names fail at container compilation. Discovery does not instantiate providers or fetch rows.
+
+The application owns the HTTP endpoint, authorization, tenant scope, row limits and JSON shape. Check access on every read before querying data and expose only fields that the client may see. The registry does not register routes or cache user data. See the UX package for its specific snapshot format.

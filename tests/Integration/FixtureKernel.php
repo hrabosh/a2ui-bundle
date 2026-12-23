@@ -6,6 +6,7 @@ namespace Hrabosh\A2uiBundle\Tests\Integration;
 
 use Hrabosh\A2uiBundle\AI\SurfaceGeneratorInterface;
 use Hrabosh\A2uiBundle\Catalog\CatalogInterface;
+use Hrabosh\A2uiBundle\Data\DataSourceRegistry;
 use Hrabosh\A2uiBundle\Form\SurfaceFormFactoryInterface;
 use Hrabosh\A2uiBundle\HraboshA2uiBundle;
 use Hrabosh\A2uiBundle\SurfaceRendererInterface;
@@ -51,6 +52,8 @@ final class FixtureKernel extends Kernel
             $container->setAlias('fixture.catalog', CatalogInterface::class)->setPublic(true);
             $container->setAlias('fixture.generator', SurfaceGeneratorInterface::class)->setPublic(true);
             $container->setAlias('fixture.stack', 'request_stack')->setPublic(true);
+            $container->register(Orders::class, Orders::class)->setAutoconfigured(true);
+            $container->setAlias('fixture.sources', DataSourceRegistry::class)->setPublic(true);
             $container->register(Badge::class, Badge::class)->setAutoconfigured(true)->setPublic(true);
             $container->setAlias('fixture.renderer', SurfaceRendererInterface::class)->setPublic(true);
             $container->setAlias('fixture.twig', 'twig')->setPublic(true);

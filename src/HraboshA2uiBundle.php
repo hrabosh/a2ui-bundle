@@ -7,6 +7,7 @@ namespace Hrabosh\A2uiBundle;
 use Hrabosh\A2uiBundle\AI\SurfaceGeneratorInterface;
 use Hrabosh\A2uiBundle\AI\SymfonySurfaceGenerator;
 use Hrabosh\A2uiBundle\DependencyInjection\RegisterComponentsPass;
+use Hrabosh\A2uiBundle\DependencyInjection\RegisterDataSourcesPass;
 use Hrabosh\A2uiBundle\Form\SurfaceFormFactory;
 use Hrabosh\A2uiBundle\Form\SurfaceFormFactoryInterface;
 use Symfony\AI\Platform\PlatformInterface;
@@ -26,6 +27,7 @@ final class HraboshA2uiBundle extends AbstractBundle
     {
         parent::build($container);
         $container->addCompilerPass(new RegisterComponentsPass());
+        $container->addCompilerPass(new RegisterDataSourcesPass());
     }
 
     #[\Override]
