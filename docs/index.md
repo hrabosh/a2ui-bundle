@@ -2,14 +2,13 @@
 
 ## Installation
 
-The development package is available from the GitHub repository. Until a release is tagged and published, use a Composer VCS repository. Point Composer at the branch containing the code.
+[Install from Packagist](https://packagist.org/packages/hrabosh/a2ui-bundle) on PHP 8.5+ with Symfony 7.4 or 8.x. The package currently tracks the development branch.
 
 ```sh
-composer config repositories.hrabosh-a2ui vcs https://github.com/hrabosh/a2ui-bundle
-composer require 'hrabosh/a2ui-bundle:dev-feat/catalog-ai-interactive-forms' symfony/twig-bundle
+composer require hrabosh/a2ui-bundle:dev-main symfony/twig-bundle
 ```
 
-Once these features land on `main`, use `dev-main`. Commit the application's lock file. **Upgrading from the first renderer?** Require `symfony/twig-bundle` explicitly in the application for HTML rendering. It is now optional so a server can expose the catalog without installing TwigBundle. Check `config/bundles.php` for both bundles and add any missing entries.
+Commit the application's lock file. **Upgrading from the first renderer?** Require `symfony/twig-bundle` explicitly in the application for HTML rendering. It is now optional so a server can expose the catalog without installing TwigBundle. Check `config/bundles.php` for both bundles and add any missing entries.
 
 ```php
 return [
