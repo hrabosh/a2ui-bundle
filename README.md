@@ -4,6 +4,8 @@ Build [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) views from Symfony c
 
 **Experimental.** PHP 8.5+, Symfony 7.4 or 8.x, Twig 3. Implements a [subset of A2UI](docs/index.md#supported-profile). Symfony AI and Forms are independent opt-ins. Rendering a saved view needs no model credentials or JavaScript.
 
+[Query Doctrine entities](docs/doctrine.md) with an optional attribute-based schema, server-side paging and aggregates.
+
 ## Try it locally
 
 From the project root, choose either Docker Compose or a local PHP installation.

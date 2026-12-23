@@ -19,11 +19,13 @@
         "twig/twig": "^3.22"
     },
     "require-dev": {
+        "doctrine/orm": "^3.8",
         "opis/json-schema": "^2.6",
         "php-cs-fixer/shim": "^3.90",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^13.0",
         "symfony/ai-platform": "^0.15 || ^1.0@beta",
+        "symfony/cache": "^7.4 || ^8.0",
         "symfony/form": "^7.4 || ^8.0",
         "symfony/framework-bundle": "^7.4 || ^8.0",
         "symfony/security-csrf": "^7.4 || ^8.0",
@@ -54,6 +56,7 @@
         ]
     },
     "suggest": {
+        "doctrine/orm": "Query allowlisted entity fields with DoctrineSource (^3.8).",
         "symfony/twig-bundle": "Provides the Symfony Twig integration for HTML rendering (^7.4 or ^8.0).",
         "symfony/ai-platform": "Generate surfaces with a Symfony AI platform (^0.15 or ^1.0@beta).",
         "symfony/form": "Enable interactive surfaces with native forms (^7.4 or ^8.0).",
