@@ -1,0 +1,4 @@
+{{ form_start(form, {attr: {class: 'a2ui', 'data-a2ui-surface': surfaceId}}) }}
+    {{ form_errors(form) }}
+    {% include '@HraboshA2ui/node.html.twig' with {node: node, form: form} only %}
+{{ form_end(form) }}

@@ -34,7 +34,8 @@ final class RegisterComponentsPass implements CompilerPassInterface
                 $catalog = $tag['catalog'] ?? null;
                 $name = $tag['name'] ?? null;
                 $template = $tag['template'] ?? null;
-                if (!is_string($catalog) || '' === trim($catalog) || Surface::BASIC === $catalog
+                $description = $tag['description'] ?? '';
+                if (!is_string($description) || !is_string($catalog) || is_numeric($catalog) || '' === trim($catalog) || Surface::BASIC === $catalog
                     || !is_string($name) || !preg_match('/\A[A-Za-z_][A-Za-z0-9_]*\z/', $name) || 'Surface' === $name
                     || !is_string($template) || '' === trim($template)) {
                     throw new InvalidArgumentException(sprintf('Invalid A2UI component registration for "%s".', $id));
@@ -45,10 +46,13 @@ final class RegisterComponentsPass implements CompilerPassInterface
                 $catalogs[$catalog][$name] = new Definition(RegisteredComponent::class, [
                     new ServiceClosureArgument(new Reference($id)),
                     $template,
+                    $description,
                 ]);
             }
         }
 
+        ksort($catalogs);
+        $container->getDefinition('hrabosh_a2ui.catalog')->setArgument(0, $catalogs);
         $container->getDefinition('hrabosh_a2ui.tree_builder')->setArgument(0, $catalogs);
     }
 }

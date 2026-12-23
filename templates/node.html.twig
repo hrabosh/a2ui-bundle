@@ -1,5 +1,7 @@
 {% if node.extension %}
     {% include node.extension.template with node.extension.context(node.props) only %}
+{% elseif node.name in ['TextField', 'CheckBox', 'Button'] %}
+    {% include '@HraboshA2ui/control.html.twig' with {control: form[node.props.key], button: node.name == 'Button'} only %}
 {% elseif node.name == 'Text' %}
     <span class="a2ui-text a2ui-{{ node.props.variant|e('html') }}">{{ node.props.text|e('html') }}</span>
 {% elseif node.name == 'Divider' %}
@@ -7,17 +9,17 @@
 {% elseif node.name == 'List' %}
     <ul class="a2ui-list" data-align="{{ node.props.align|e('html') }}" data-direction="{{ node.props.direction|e('html') }}">
         {% for child in node.children %}
-            <li>{% include '@HraboshA2ui/node.html.twig' with {node: child} only %}</li>
+            <li>{% include '@HraboshA2ui/node.html.twig' with {node: child, form: form|default(null)} only %}</li>
         {% endfor %}
     </ul>
 {% elseif node.name == 'Card' %}
     <div class="a2ui-card">
-        {% include '@HraboshA2ui/node.html.twig' with {node: node.children[0]} only %}
+        {% include '@HraboshA2ui/node.html.twig' with {node: node.children[0], form: form|default(null)} only %}
     </div>
 {% else %}
     <div class="a2ui-layout a2ui-{{ node.name|lower|e('html') }}" data-align="{{ node.props.align|e('html') }}" data-justify="{{ node.props.justify|e('html') }}">
         {% for child in node.children %}
-            {% include '@HraboshA2ui/node.html.twig' with {node: child} only %}
+            {% include '@HraboshA2ui/node.html.twig' with {node: child, form: form|default(null)} only %}
         {% endfor %}
     </div>
 {% endif %}

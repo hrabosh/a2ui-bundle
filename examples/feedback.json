@@ -1,0 +1,22 @@
+{
+    "version": "1.0",
+    "createSurface": {
+        "surfaceId": "workshop",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "dataModel": {"feedback": {"note": "", "reply": false}},
+        "components": [
+            {"id": "root", "component": "Card", "child": "stack"},
+            {"id": "stack", "component": "Column", "children": ["note", "reply", "actions"]},
+            {"id": "note", "component": "TextField", "label": "What could we improve?", "variant": "longText", "value": {"@path": "/feedback/note"}},
+            {"id": "reply", "component": "CheckBox", "label": "I would like a reply", "value": {"@path": "/feedback/reply"}},
+            {"id": "actions", "component": "Row", "children": ["preview", "cancel"]},
+            {"id": "preview", "component": "Button", "child": "previewLabel", "variant": "primary",
+                "action": {"event": {"name": "feedback.preview", "context": {
+                    "message": {"@path": "/feedback/note"}, "reply": {"@path": "/feedback/reply"}
+                }}}},
+            {"id": "previewLabel", "component": "Text", "text": "Preview"},
+            {"id": "cancel", "component": "Button", "child": "cancelLabel", "action": {"event": {"name": "feedback.cancel"}}},
+            {"id": "cancelLabel", "component": "Text", "text": "Cancel"}
+        ]
+    }
+}

@@ -15,7 +15,16 @@ final readonly class RegisteredComponent
     public function __construct(
         private \Closure $factory,
         public string $template,
+        public string $description = '',
     ) {
+    }
+
+    public function options(): OptionsResolver
+    {
+        $resolver = new OptionsResolver();
+        ($this->factory)()->configureOptions($resolver);
+
+        return $resolver;
     }
 
     /**
@@ -31,9 +40,7 @@ final readonly class RegisteredComponent
             }
         }
 
-        $resolver = new OptionsResolver();
-        ($this->factory)()->configureOptions($resolver);
-
+        $resolver = $this->options();
         try {
             $options = $resolver->resolve($properties);
         } catch (InvalidArgumentException $exception) {

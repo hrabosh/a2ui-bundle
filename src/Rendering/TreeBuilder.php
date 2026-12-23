@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Hrabosh\A2uiBundle\Rendering;
 
+use Hrabosh\A2uiBundle\Catalog\BasicCatalog;
 use Hrabosh\A2uiBundle\Component\RegisteredComponent;
 use Hrabosh\A2uiBundle\Exception\InvalidSurface;
+use Hrabosh\A2uiBundle\Form\FormPlan;
 use Hrabosh\A2uiBundle\Protocol\Surface;
 
 /** @internal Validate the complete tree before Twig or application lookups run. */
 final readonly class TreeBuilder
 {
-    private const array ALIGN = ['stretch', 'start', 'center', 'end'];
-    private const array JUSTIFY = ['start', 'center', 'end', 'spaceBetween', 'spaceAround', 'spaceEvenly', 'stretch'];
-
     /** @param array<string, array<string, RegisteredComponent>> $catalogs */
     public function __construct(
         private array $catalogs = [],
@@ -21,19 +20,21 @@ final readonly class TreeBuilder
     ) {
     }
 
-    public function build(Surface $surface): Node
+    public function build(Surface $surface, ?FormPlan $form = null): Node
     {
         $seen = [];
-        $root = $this->visit($surface, 'root', $seen, 1);
+        $root = $this->visit($surface, 'root', $seen, 1, $form);
         if (count($seen) !== count($surface->components)) {
             throw new InvalidSurface('The final tree contains unreachable components.');
         }
+
+        $form?->verify();
 
         return $root;
     }
 
     /** @param array<string, true> $seen */
-    private function visit(Surface $surface, mixed $id, array &$seen, int $depth): Node
+    private function visit(Surface $surface, mixed $id, array &$seen, int $depth, ?FormPlan $form): Node
     {
         if (!is_string($id) || !isset($surface->components[$id])) {
             throw new InvalidSurface('Missing or invalid component reference.');
@@ -59,6 +60,17 @@ final readonly class TreeBuilder
 
         $children = [];
         switch ($name) {
+            case 'TextField':
+            case 'CheckBox':
+                return ($form ?? throw new InvalidSurface('Inputs require an interactive surface.'))
+                    ->field($id, $name, $props, $surface->model);
+            case 'Button':
+                if (null === $form) {
+                    throw new InvalidSurface('Buttons require an interactive surface.');
+                }
+                $label = $this->visit($surface, $props['child'] ?? null, $seen, $depth + 1, $form);
+
+                return $form->button($id, $props, $label, $surface->model);
             case 'Text':
                 $text = $surface->model->text($props['text'] ?? null);
                 if (strlen($text) > 8192) {
@@ -66,7 +78,7 @@ final readonly class TreeBuilder
                 }
                 $values = [
                     'text' => $text,
-                    'variant' => $this->choice($props, 'variant', ['body', 'caption']),
+                    'variant' => $this->choice($props, 'variant', BasicCatalog::TEXT),
                 ];
                 unset($props['text']);
                 break;
@@ -76,7 +88,7 @@ final readonly class TreeBuilder
                 $values = [];
                 break;
             case 'Divider':
-                $values = ['axis' => $this->choice($props, 'axis', ['horizontal', 'vertical'])];
+                $values = ['axis' => $this->choice($props, 'axis', BasicCatalog::AXIS)];
                 break;
             case 'Row':
             case 'Column':
@@ -86,11 +98,11 @@ final readonly class TreeBuilder
                     throw new InvalidSurface('Expected an array of child IDs.');
                 }
                 unset($props['children']);
-                $values = ['align' => $this->choice($props, 'align', self::ALIGN)];
+                $values = ['align' => $this->choice($props, 'align', BasicCatalog::ALIGN)];
                 if ('List' === $name) {
-                    $values['direction'] = $this->choice($props, 'direction', ['vertical', 'horizontal']);
+                    $values['direction'] = $this->choice($props, 'direction', BasicCatalog::DIRECTION);
                 } else {
-                    $values['justify'] = $this->choice($props, 'justify', self::JUSTIFY);
+                    $values['justify'] = $this->choice($props, 'justify', BasicCatalog::JUSTIFY);
                 }
                 break;
             default:
@@ -103,7 +115,7 @@ final readonly class TreeBuilder
 
         $nodes = [];
         foreach ($children as $child) {
-            $nodes[] = $this->visit($surface, $child, $seen, $depth + 1);
+            $nodes[] = $this->visit($surface, $child, $seen, $depth + 1, $form);
         }
 
         return new Node($name, $values, $nodes);

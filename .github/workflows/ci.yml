@@ -8,13 +8,37 @@ permissions:
   contents: read
 
 jobs:
+  demo:
+    name: Docker Compose demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --detach
+      - name: Check that the feedback form renders
+        run: |
+          curl --fail --show-error --silent --retry 5 --retry-connrefused \
+            http://127.0.0.1:8080/ -o /tmp/feedback.html
+          grep -q 'submit_preview' /tmp/feedback.html
+          grep -q 'submit_cancel' /tmp/feedback.html
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down
+
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        symfony: ['7.4.*', '8.*']
+        include:
+          - symfony: '7.4.*'
+            ai: '0.15.*'
+          - symfony: '8.*'
+            ai: '1.0.0-BETA1'
     name: PHP 8.5 / Symfony ${{ matrix.symfony }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -27,9 +51,14 @@ jobs:
           tools: composer:v2
       - name: Install dependencies
         env:
+          AI_VERSION: ${{ matrix.ai }}
           SYMFONY: ${{ matrix.symfony }}
         run: |
           composer update --no-interaction --no-progress --prefer-dist \
+            --with="symfony/ai-platform:$AI_VERSION" \
+            --with="symfony/form:$SYMFONY" \
+            --with="symfony/http-foundation:$SYMFONY" \
+            --with="symfony/security-csrf:$SYMFONY" \
             --with="symfony/config:$SYMFONY" \
             --with="symfony/dependency-injection:$SYMFONY" \
             --with="symfony/http-kernel:$SYMFONY" \

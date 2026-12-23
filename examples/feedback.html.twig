@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Workshop feedback · A2UI for Symfony</title>
+    <link rel="stylesheet" href="/a2ui.css">
+    <style>
+        body { max-width: 34rem; margin: 8vh auto; padding: 1.25rem; font: 1rem/1.6 system-ui; color: #203050; }
+        input, textarea, button { font: inherit; }
+        textarea { min-height: 7rem; }
+        p { color: #455874; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Workshop feedback</h1>
+        <p>Offline demo with a scripted model response. Choose Preview or Cancel to inspect the A2UI event as JSON.</p>
+        {{ form.render()|raw }}
+    </main>
+</body>
+</html>

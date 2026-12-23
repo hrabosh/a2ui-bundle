@@ -1,0 +1,7 @@
+**
+!composer.json
+!config/
+!src/
+!templates/
+!public/
+!examples/

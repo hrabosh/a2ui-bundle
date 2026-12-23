@@ -15,7 +15,7 @@ final readonly class SurfaceDecoder
     ) {
     }
 
-    public function decode(string $json): Surface
+    public function decode(string $json, bool $inlineOnly = false): Surface
     {
         if (strlen($json) > $this->maxBytes) {
             throw new InvalidSurface('Surface payload is too large.');
@@ -25,6 +25,10 @@ final readonly class SurfaceDecoder
             $input = json_decode($json, false, 64, JSON_THROW_ON_ERROR);
         } catch (\JsonException $exception) {
             throw new InvalidSurface('Invalid surface JSON.', previous: $exception);
+        }
+
+        if ($inlineOnly && !$input instanceof \stdClass) {
+            throw new InvalidSurface('Expected a single inline createSurface.');
         }
 
         $messages = is_array($input) ? $input : [$input];

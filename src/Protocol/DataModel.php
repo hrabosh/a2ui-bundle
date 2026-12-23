@@ -57,24 +57,38 @@ final class DataModel
         if (is_string($value)) {
             return $value;
         }
-        if (!$value instanceof \stdClass || ['@path'] !== array_keys(get_object_vars($value))
-            || !is_string($value->{'@path'})) {
-            throw new InvalidSurface('Text requires a string or a single @path binding.');
+        $current = $this->read($this->binding($value));
+        if (!is_string($current)) {
+            throw new InvalidSurface('Text must resolve to a string.');
         }
 
+        return $current;
+    }
+
+    public function binding(mixed $value): string
+    {
+        if (!$value instanceof \stdClass || ['@path'] !== array_keys(get_object_vars($value))
+            || !is_string($value->{'@path'})) {
+            throw new InvalidSurface('Expected a single @path binding.');
+        }
+
+        $path = $value->{'@path'};
+        $this->segments($path);
+
+        return $path;
+    }
+
+    public function read(string $path): mixed
+    {
         $current = $this->root;
-        foreach ($this->segments($value->{'@path'}) as $part) {
+        foreach ($this->segments($path) as $part) {
             if ($current instanceof \stdClass) {
                 $current = $current->{$part} ?? null;
             } elseif (is_array($current) && array_is_list($current) && (string) (int) $part === $part) {
                 $current = $current[(int) $part] ?? null;
             } else {
-                throw new InvalidSurface('Unresolved text binding.');
+                throw new InvalidSurface('Unresolved data binding.');
             }
-        }
-
-        if (!is_string($current)) {
-            throw new InvalidSurface('Text must resolve to a string.');
         }
 
         return $current;

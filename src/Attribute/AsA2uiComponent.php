@@ -11,8 +11,8 @@ final class AsA2uiComponent extends AutoconfigureTag
 {
     public const string TAG = 'hrabosh_a2ui.component';
 
-    public function __construct(string $catalogId, string $name, string $template)
+    public function __construct(string $catalogId, string $name, string $template, string $description = '')
     {
-        parent::__construct(self::TAG, ['catalog' => $catalogId, 'name' => $name, 'template' => $template]);
+        parent::__construct(self::TAG, ['catalog' => $catalogId, 'name' => $name, 'template' => $template, 'description' => $description]);
     }
 }

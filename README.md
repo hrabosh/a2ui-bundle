@@ -1,20 +1,46 @@
 # A2UI Bundle for Symfony
 
-Turn an [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) message into an HTML fragment with Twig. The application owns the templates, permissions and queries. An agent can choose components, arrange them and supply validated options. No model credentials or JavaScript runtime are needed for rendering.
+Build [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) views from Symfony components. Expose a catalog to a model, validate its proposed layout and render it through Twig. For interactive views, native Symfony Forms turn a user's submission into an A2UI event. Your application decides how to handle it.
 
-**Experimental.** Requires PHP 8.5+, Symfony 7.4 or 8.x and Twig 3. The bundle implements a [read-only subset](docs/index.md#supported-profile) of the Basic catalog and application-defined leaf components. The caller supplies a complete snapshot or a finite batch for one surface.
+**Experimental.** PHP 8.5+, Symfony 7.4 or 8.x, Twig 3. Implements a [subset of A2UI](docs/index.md#supported-profile). Symfony AI and Forms are independent opt-ins. Rendering a saved view needs no model credentials or JavaScript.
 
 ## Try it locally
 
-From a checkout of this branch, run
+From the project root, choose either Docker Compose or a local PHP installation.
+
+### Docker Compose
+
+Use this option if the default PHP on your machine is older than 8.5.
 
 ```sh
-composer install
-php examples/render.php
-composer check
+docker compose up --build
 ```
 
-The [example](examples/dashboard.json) creates a card, attaches a list and changes the counter to “2 open tasks” using a data update. The tests also boot a real Symfony kernel and exercise a [custom component](tests/Integration/Badge.php).
+The container installs its own dependencies with PHP 8.5 and binds to localhost. The first build needs internet access. No host PHP, Composer or shared `vendor/` directory is required. Rebuild after changing source files. Press Ctrl+C to stop the demo.
+
+### Local PHP 8.5+
+
+Use the same PHP binary for Composer and the server. The demo needs development dependencies. With PHP 8.5 as the default CLI, run
+
+```sh
+php -v
+composer install && php -S 127.0.0.1:8080 -t public examples/feedback.php
+```
+
+If PHP 8.5 is installed alongside another default PHP version and Composer is a PHP executable or PHAR, use
+
+```sh
+php8.5 "$(command -v composer)" install && \
+    php8.5 -S 127.0.0.1:8080 -t public examples/feedback.php
+```
+
+If installation fails, resolve the first Composer error before starting the server. A missing `vendor/autoload.php` usually means installation did not complete.
+
+### Try the form
+
+Open [the local demo](http://127.0.0.1:8080/) and try **Preview** or **Cancel**. The [example form](examples/feedback.json) comes from an offline Symfony AI test platform. Symfony validates the POST and returns the selected event as JSON. No data goes to a provider. Run this demo on loopback only.
+
+For a local PHP checkout, run `php examples/render.php` to try the [CLI example](examples/dashboard.json) and `composer check` to run the [quality checks](docs/index.md#development).
 
 ## Use it in an application
 
@@ -42,6 +68,19 @@ Here is a complete input for that function.
 ```
 
 For PHP consumers, inject `Hrabosh\A2uiBundle\SurfaceRendererInterface` and call `$renderer->render($json)`. For business data, register an application service using `#[AsA2uiComponent]`. It can load current values with the signed-in user's permissions.
+
+## Generate a view
+
+After [configuring Symfony AI](docs/interactive.md#configure-generation), inject `SurfaceGeneratorInterface` and `SurfaceRendererInterface`. For example, with the [OpenTasks component](docs/index.md#application-components) registered, use
+
+```php
+$json = $generator->generate('Show my open tasks for the next seven days in a card using OpenTasks.');
+$html = $renderer->render($json);
+```
+
+An explicit list of allowed events switches generation to interactive mode. [The integration guide](docs/interactive.md) covers the schema, form lifecycle and handling the selected event.
+
+## Documentation
 
 - [Install, configure and register a custom component](docs/index.md)
 - [Protocol coverage and limits](docs/index.md#supported-profile)
