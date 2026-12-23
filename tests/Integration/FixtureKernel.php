@@ -33,6 +33,7 @@ final class FixtureKernel extends Kernel
         $loader->load(static function (ContainerBuilder $container): void {
             $container->loadFromExtension('framework', [
                 'test' => true,
+                'profiler' => ['enabled' => true],
                 'secret' => 'fixture-only',
                 'form' => true,
                 'csrf_protection' => true,
@@ -42,6 +43,7 @@ final class FixtureKernel extends Kernel
                 'strict_variables' => true,
                 'default_path' => __DIR__ . '/templates',
             ]);
+            $container->setAlias('fixture.activity', \Hrabosh\A2uiBundle\Profiler\Activity::class)->setPublic(true);
             $container->register('fixture.platform', PlatformInterface::class)->setSynthetic(true)->setPublic(true);
             $container->loadFromExtension('hrabosh_a2ui', [
                 'max_depth' => 6,

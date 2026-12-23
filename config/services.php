@@ -12,7 +12,7 @@ use Hrabosh\A2uiBundle\Rendering\TreeBuilder;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
-    $services->set(DataSourceRegistry::class);
+    $services->set(DataSourceRegistry::class)->args([[]]);
     $services->set('hrabosh_a2ui.catalog', ComponentCatalog::class);
     $services->alias(CatalogInterface::class, 'hrabosh_a2ui.catalog');
     $services->set('hrabosh_a2ui.decoder', SurfaceDecoder::class);

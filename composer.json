@@ -65,5 +65,10 @@
         "symfony/ai-platform": "Generate surfaces with a Symfony AI platform (^0.15 or ^1.0@beta).",
         "symfony/form": "Enable interactive surfaces with native forms (^7.4 or ^8.0).",
         "symfony/security-csrf": "Required with Symfony Form to validate submitted actions (^7.4 or ^8.0)."
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
     }
 }

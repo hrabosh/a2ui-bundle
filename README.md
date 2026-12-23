@@ -10,6 +10,8 @@ Build [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) views from Symfony c
 
 [Install with Composer](docs/index.md#installation) · [Try the public playground](https://a2ui-symfony-playground.divinelapwing7.chatgpt.site) · [Add interactive dashboards](https://github.com/hrabosh/a2ui-ux)
 
+[Install with Symfony Flex, share dashboards and use the profiler](docs/workspaces.md)
+
 ## Try it locally
 
 From the project root, choose either Docker Compose or a local PHP installation.

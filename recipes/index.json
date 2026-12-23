@@ -1,0 +1,17 @@
+{
+    "branch": "main",
+    "recipes": {
+        "hrabosh/a2ui-bundle": [
+            "0.1"
+        ],
+        "hrabosh/a2ui-ux": [
+            "0.1"
+        ]
+    },
+    "_links": {
+        "repository": "github.com/hrabosh/a2ui-bundle",
+        "origin_template": "{package}:{version}@github.com/hrabosh/a2ui-bundle:main",
+        "recipe_template_relative": "{package_dotted}.{version}.json",
+        "recipe_template": "https://raw.githubusercontent.com/hrabosh/a2ui-bundle/main/recipes/{package_dotted}.{version}.json"
+    }
+}

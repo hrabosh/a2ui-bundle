@@ -6,6 +6,7 @@ namespace Hrabosh\A2uiBundle;
 
 use Hrabosh\A2uiBundle\AI\SurfaceGeneratorInterface;
 use Hrabosh\A2uiBundle\AI\SymfonySurfaceGenerator;
+use Hrabosh\A2uiBundle\DependencyInjection\ProfilerPass;
 use Hrabosh\A2uiBundle\DependencyInjection\RegisterComponentsPass;
 use Hrabosh\A2uiBundle\DependencyInjection\RegisterDataSourcesPass;
 use Hrabosh\A2uiBundle\Doctrine\DoctrineViewStorage;
@@ -14,6 +15,7 @@ use Hrabosh\A2uiBundle\Form\SurfaceFormFactoryInterface;
 use Hrabosh\A2uiBundle\View\FilesystemViewStorage;
 use Hrabosh\A2uiBundle\View\InMemoryViewStorage;
 use Hrabosh\A2uiBundle\View\ViewStorageInterface;
+use Hrabosh\A2uiBundle\View\ViewWorkspace;
 use Symfony\AI\Platform\PlatformInterface;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -30,6 +32,7 @@ final class HraboshA2uiBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
+        $container->addCompilerPass(new ProfilerPass(), priority: 100);
         $container->addCompilerPass(new RegisterComponentsPass());
         $container->addCompilerPass(new RegisterDataSourcesPass());
     }
@@ -91,6 +94,7 @@ final class HraboshA2uiBundle extends AbstractBundle
                 $adapter = 'hrabosh_a2ui.storage';
             }
             $builder->setAlias(ViewStorageInterface::class, $adapter)->setPublic(false);
+            $builder->register(ViewWorkspace::class, ViewWorkspace::class)->setArguments([new Reference(ViewStorageInterface::class)]);
         }
         if (class_exists(TwigBundle::class)) {
             $container->import('../config/twig.php');

@@ -1,0 +1,28 @@
+{
+    "manifests": {
+        "hrabosh/a2ui-ux": {
+            "manifest": {
+                "bundles": {
+                    "Hrabosh\\A2uiUx\\HraboshA2uiUxBundle": [
+                        "all"
+                    ]
+                },
+                "copy-from-recipe": {
+                    "config/": "%CONFIG_DIR%/"
+                }
+            },
+            "files": {
+                "config/packages/hrabosh_a2ui_ux.yaml": {
+                    "contents": [
+                        "hrabosh_a2ui_ux:",
+                        "    # Provide an authenticated route in the host application.",
+                        "    data_url: /api/a2ui/data",
+                        ""
+                    ],
+                    "executable": false
+                }
+            },
+            "ref": "ec0afdb6fc63414bfd4738d0563e91b94bd5efd8"
+        }
+    }
+}

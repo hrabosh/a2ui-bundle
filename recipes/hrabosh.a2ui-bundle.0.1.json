@@ -1,0 +1,29 @@
+{
+    "manifests": {
+        "hrabosh/a2ui-bundle": {
+            "manifest": {
+                "bundles": {
+                    "Hrabosh\\A2uiBundle\\HraboshA2uiBundle": [
+                        "all"
+                    ]
+                },
+                "copy-from-recipe": {
+                    "config/": "%CONFIG_DIR%/"
+                }
+            },
+            "files": {
+                "config/packages/hrabosh_a2ui.yaml": {
+                    "contents": [
+                        "hrabosh_a2ui:",
+                        "    max_components: 128",
+                        "    max_depth: 24",
+                        "    # Enable storage explicitly after configuring membership and access rules.",
+                        ""
+                    ],
+                    "executable": false
+                }
+            },
+            "ref": "6ef8da67a51daddb5b5e0ab05ec38db5947de022"
+        }
+    }
+}

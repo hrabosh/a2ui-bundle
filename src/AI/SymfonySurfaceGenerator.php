@@ -6,11 +6,13 @@ namespace Hrabosh\A2uiBundle\AI;
 
 use Hrabosh\A2uiBundle\Catalog\CatalogInterface;
 use Hrabosh\A2uiBundle\Form\FormPlan;
+use Hrabosh\A2uiBundle\Profiler\Activity;
 use Hrabosh\A2uiBundle\Protocol\SurfaceDecoder;
 use Hrabosh\A2uiBundle\Rendering\TreeBuilder;
 use Symfony\AI\Platform\Message\Message;
 use Symfony\AI\Platform\Message\MessageBag;
 use Symfony\AI\Platform\PlatformInterface;
+use Symfony\AI\Platform\TokenUsage\TokenUsageInterface;
 
 /** @internal */
 final readonly class SymfonySurfaceGenerator implements SurfaceGeneratorInterface
@@ -36,6 +38,7 @@ final readonly class SymfonySurfaceGenerator implements SurfaceGeneratorInterfac
         private SurfaceDecoder $decoder,
         private TreeBuilder $builder,
         private ?GenerationBudget $budget = null,
+        private ?Activity $activity = null,
     ) {
     }
 
@@ -49,21 +52,29 @@ final readonly class SymfonySurfaceGenerator implements SurfaceGeneratorInterfac
         $schema = json_encode($this->catalog->schema($actions), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
         $instructions = self::SYSTEM . ([] === $actions ? '' : "\n" . self::FORM) . "\n" . $schema;
         $messages = new MessageBag(Message::forSystem($instructions), Message::ofUser($request));
-        $settle = $this->budget?->reserve(strlen($instructions) + strlen($request) + 256);
+        $start = hrtime(true);
+        $settle = $input = $output = null;
+        $valid = false;
         try {
+            $settle = $this->budget?->reserve(strlen($instructions) + strlen($request) + 256);
             $options = null === $this->budget ? [] : ['max_tokens' => $this->budget->maxOutput];
-            $json = $this->platform->invoke($this->model, $messages, $options)->asText();
+            $result = $this->platform->invoke($this->model, $messages, $options);
+            $json = $result->asText();
+            $usage = $result->getMetadata()->all()['token_usage'] ?? null;
+            if ($usage instanceof TokenUsageInterface) {
+                $input = $usage->getPromptTokens();
+                $output = $usage->getCompletionTokens();
+            }
+            $surface = $this->decoder->decode($json, inlineOnly: true);
+            $this->builder->build($surface, [] === $actions ? null : new FormPlan($actions));
+            $valid = true;
+
+            return $json;
         } finally {
-            // Provider-independent platforms do not guarantee usage metadata.
+            $this->activity?->generation($this->model, $start, $valid, $input, $output);
             if (null !== $settle) {
-                $settle(null, null);
+                $settle($input, $output);
             }
         }
-
-        // No Twig, getContext(), handlers or follow-up calls while validating model output.
-        $surface = $this->decoder->decode($json, inlineOnly: true);
-        $this->builder->build($surface, [] === $actions ? null : new FormPlan($actions));
-
-        return $json;
     }
 }

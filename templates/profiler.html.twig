@@ -1,0 +1,39 @@
+{% extends '@WebProfiler/Profiler/layout.html.twig' %}
+
+{% block toolbar %}
+    {% if collector.events %}
+        {% set icon %}<span class="sf-toolbar-value">A2UI</span><span class="sf-toolbar-label">{{ collector.events|length }}</span>{% endset %}
+        {% set text %}<div class="sf-toolbar-info-piece"><b>A2UI operations</b><span>{{ collector.events|length }}</span></div>{% endset %}
+        {{ include('@WebProfiler/Profiler/toolbar_item.html.twig', {link: profiler_url}) }}
+    {% endif %}
+{% endblock %}
+
+{% block menu %}
+    <span class="label {{ collector.events is empty ? 'disabled' }}">
+        <strong>A2UI</strong>
+        <span class="count">{{ collector.events|length }}</span>
+    </span>
+{% endblock %}
+
+{% block panel %}
+    <h2>A2UI activity</h2>
+    {% if collector.events %}
+        <table>
+            <thead>
+                <tr><th>Operation</th><th>Model, components or source</th><th>Duration</th><th>Input tokens</th><th>Output tokens</th><th>Rows returned</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for event in collector.events %}
+                    <tr>
+                        <td>{{ event.type }}</td><td>{{ event.label }}</td><td>{{ event.ms }} ms</td>
+                        <td>{{ event.input ?? '—' }}</td><td>{{ event.output ?? '—' }}</td><td>{{ event.rows ?? '—' }}</td>
+                        <td>{{ event.success ? 'OK' : 'Incomplete' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p>Up to 200 operations per request. A dash indicates an unavailable or inapplicable value. Overlapping durations are inclusive.</p>
+    {% else %}
+        <div class="empty"><p>No A2UI operations recorded for this request.</p></div>
+    {% endif %}
+{% endblock %}

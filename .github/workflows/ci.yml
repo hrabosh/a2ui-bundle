@@ -68,3 +68,6 @@ jobs:
             --with="symfony/framework-bundle:$SYMFONY"
       - run: composer check
       - run: php examples/render.php
+      - name: Install both recipes in a clean Flex consumer
+        if: matrix.symfony == '8.*'
+        run: sh tests/flex.sh
