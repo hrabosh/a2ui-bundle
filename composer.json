@@ -1,0 +1,41 @@
+{
+    "name": "hrabosh/a2ui-bundle",
+    "description": "Render a constrained A2UI 1.0 surface with Symfony services and Twig.",
+    "keywords": ["a2ui", "symfony", "twig", "generative-ui"],
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "require": {
+        "php": "^8.5",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/options-resolver": "^7.4 || ^8.0",
+        "symfony/twig-bundle": "^7.4 || ^8.0",
+        "twig/twig": "^3.22"
+    },
+    "require-dev": {
+        "php-cs-fixer/shim": "^3.90",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^13.0",
+        "symfony/framework-bundle": "^7.4 || ^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Hrabosh\\A2uiBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Hrabosh\\A2uiBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress --memory-limit=512M",
+        "cs": "php-cs-fixer check --diff --using-cache=no",
+        "check": ["@composer validate --strict", "@test", "@analyse", "@cs"]
+    }
+}

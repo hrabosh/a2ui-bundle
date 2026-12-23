@@ -1,0 +1,8 @@
+parameters:
+    level: max
+    paths:
+        - src
+        - config
+        - tests
+        - examples
+    tmpDir: var/phpstan
