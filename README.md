@@ -1,16 +1,32 @@
 # A2UI Bundle for Symfony
 
-Build [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) views from Symfony components. Expose a catalog to a model, validate its proposed layout and render it through Twig. For interactive views, native Symfony Forms turn a user's submission into an A2UI event. Your application decides how to handle it.
+Render an AI-proposed interface with Twig. You define the catalog, allowed fields and actions in PHP. Symfony checks each proposal before rendering it. Add the companion UX package for interactive dashboards.
 
-**Experimental.** PHP 8.5+, Symfony 7.4 or 8.x, Twig 3. Implements a [subset of A2UI](docs/index.md#supported-profile). Symfony AI and Forms are independent opt-ins. Rendering a saved view needs no model credentials or JavaScript.
+[**Try the playground**](https://a2ui-symfony-playground.divinelapwing7.chatgpt.site/#playground) · [Watch 19 seconds](https://a2ui-symfony-playground.divinelapwing7.chatgpt.site/#video) · [Quickstart](https://github.com/hrabosh/a2ui-ux/blob/main/docs/quickstart.md) · [Documentation](docs/index.md)
 
-[Query Doctrine entities](docs/doctrine.md) with an optional attribute-based schema, server-side paging and aggregates.
+[![CI](https://github.com/hrabosh/a2ui-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/hrabosh/a2ui-bundle/actions/workflows/ci.yml) [![Packagist](https://img.shields.io/packagist/v/hrabosh/a2ui-bundle)](https://packagist.org/packages/hrabosh/a2ui-bundle)
 
-[Private views, field permissions, parameters and AI budgets](docs/private-views.md)
+[![Inspection dashboard rendered with the UX extension and synthetic data](docs/media/assets.png)](https://a2ui-symfony-playground.divinelapwing7.chatgpt.site/#video)
 
-[Install with Composer](docs/index.md#installation) · [Try the public playground](https://a2ui-symfony-playground.divinelapwing7.chatgpt.site) · [Add interactive dashboards](https://github.com/hrabosh/a2ui-ux)
+*The Studio walkthrough uses a scripted model response. The public playground starts in local mode.*
 
-[Install with Symfony Flex, share dashboards and use the profiler](docs/workspaces.md)
+**Experimental · PHP 8.5+ · Symfony 7.4 or 8.x · Twig 3 · MIT**
+
+## Choose an integration
+
+| Goal | Start here |
+| --- | --- |
+| Render the supported [A2UI 1.0 subset](docs/index.md#supported-profile) | [Core installation and renderer](docs/index.md) |
+| Build a dashboard from your entity | [Doctrine fields and Maker commands](docs/doctrine.md#schema-driven-dashboards) |
+| Handle an interactive form | [Symfony Forms and AI](docs/interactive.md) |
+| Share saved views | [Flex, workspaces and profiler](docs/workspaces.md) |
+| Limit model usage and data access | [Permissions and budgets](docs/private-views.md) |
+
+```sh
+composer require hrabosh/a2ui-bundle:^0.1 symfony/twig-bundle
+```
+
+Add [hrabosh/a2ui-ux](https://github.com/hrabosh/a2ui-ux) for the dashboard shown above. The core renderer works without a model or client-side JavaScript.
 
 ## New in 0.1.0
 
