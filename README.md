@@ -2,13 +2,13 @@
 
 Render an AI-proposed interface with Twig. You define the catalog, allowed fields and actions in PHP. Symfony checks each proposal before rendering it. Add the companion UX package for interactive dashboards.
 
-[**Try the playground**](https://hrabosh.github.io/a2ui-website/#playground) · [Component catalog](https://hrabosh.github.io/a2ui-website/components.html) · [Quickstart](https://hrabosh.github.io/a2ui-website/quickstart.html) · [Documentation](https://hrabosh.github.io/a2ui-website/core.html) · [Watch the demo](https://hrabosh.github.io/a2ui-website/#video) · [UX package](https://github.com/hrabosh/a2ui-ux)
+[**Launch Symfony Studio**](https://a2ui-demo.hrabovskyjan.cz/) · [Component catalog](https://a2ui.hrabovskyjan.cz/components.html) · [Quickstart](https://a2ui.hrabovskyjan.cz/quickstart.html) · [Documentation](https://a2ui.hrabovskyjan.cz/core.html) · [Watch the demo](https://a2ui.hrabovskyjan.cz/#video) · [UX package](https://github.com/hrabosh/a2ui-ux)
 
 [![CI](https://github.com/hrabosh/a2ui-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/hrabosh/a2ui-bundle/actions/workflows/ci.yml) [![Packagist](https://img.shields.io/packagist/v/hrabosh/a2ui-bundle)](https://packagist.org/packages/hrabosh/a2ui-bundle)
 
-[![Inspection dashboard rendered with the UX extension and synthetic data](docs/media/assets.png)](https://hrabosh.github.io/a2ui-website/#video)
+[![Inspection dashboard rendered with the UX extension and synthetic data](docs/media/assets.png)](https://a2ui.hrabovskyjan.cz/#video)
 
-*The walkthrough shows a live generation with fictional inspection data. The PHP example runs separately in Symfony.*
+*The walkthrough shows a live generation with fictional inspection data. Open Studio to try the Symfony renderer with live data controls.*
 
 **Experimental · PHP 8.5+ · Symfony 7.4 or 8.x · Twig 3 · MIT**
 
