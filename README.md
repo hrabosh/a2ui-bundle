@@ -2,11 +2,11 @@
 
 Render an AI-proposed interface with Twig. You define the catalog, allowed fields and actions in PHP. Symfony checks each proposal before rendering it. Add the companion UX package for interactive dashboards.
 
-[**Try the playground**](https://a2ui-symfony-playground.divinelapwing7.chatgpt.site/#playground) · [Watch 19 seconds](https://a2ui-symfony-playground.divinelapwing7.chatgpt.site/#video) · [Quickstart](https://github.com/hrabosh/a2ui-ux/blob/main/docs/quickstart.md) · [Documentation](docs/index.md)
+[**Try the playground**](https://hrabosh.github.io/a2ui-website/#playground) · [Component catalog](https://hrabosh.github.io/a2ui-website/components.html) · [Quickstart](https://hrabosh.github.io/a2ui-website/quickstart.html) · [Documentation](https://hrabosh.github.io/a2ui-website/core.html) · [Watch 19 seconds](https://hrabosh.github.io/a2ui-website/#video) · [UX package](https://github.com/hrabosh/a2ui-ux)
 
 [![CI](https://github.com/hrabosh/a2ui-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/hrabosh/a2ui-bundle/actions/workflows/ci.yml) [![Packagist](https://img.shields.io/packagist/v/hrabosh/a2ui-bundle)](https://packagist.org/packages/hrabosh/a2ui-bundle)
 
-[![Inspection dashboard rendered with the UX extension and synthetic data](docs/media/assets.png)](https://a2ui-symfony-playground.divinelapwing7.chatgpt.site/#video)
+[![Inspection dashboard rendered with the UX extension and synthetic data](docs/media/assets.png)](https://hrabosh.github.io/a2ui-website/#video)
 
 *The Studio walkthrough uses a scripted model response. The public playground starts in local mode.*
 
