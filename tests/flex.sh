@@ -16,15 +16,15 @@ mkdir core ux
 cp "$root/composer.json" core/composer.json
 # A package stub keeps this check independent of the sibling repository.
 cat > ux/composer.json <<'JSON'
-{"name":"hrabosh/a2ui-ux","type":"symfony-bundle","extra":{"branch-alias":{"dev-main":"0.1.x-dev"}}}
+{"name":"hrabosh/a2ui-ux","type":"symfony-bundle"}
 JSON
 cat > composer.json <<JSON
 {
     "name": "example/flex-check",
-    "require": {"symfony/flex": "^2.12", "hrabosh/a2ui-bundle": "dev-main", "hrabosh/a2ui-ux": "dev-main"},
+    "require": {"symfony/flex": "^2.12", "hrabosh/a2ui-bundle": "0.1.0", "hrabosh/a2ui-ux": "0.1.0"},
     "repositories": [
-        {"type":"path","url":"core","options":{"versions":{"hrabosh/a2ui-bundle":"dev-main"}}},
-        {"type":"path","url":"ux","options":{"versions":{"hrabosh/a2ui-ux":"dev-main"}}}
+        {"type":"path","url":"core","options":{"versions":{"hrabosh/a2ui-bundle":"0.1.0"}}},
+        {"type":"path","url":"ux","options":{"versions":{"hrabosh/a2ui-ux":"0.1.0"}}}
     ],
     "config": {"secure-http":false,"allow-plugins":{"symfony/flex":true}},
     "extra": {"symfony":{"endpoint":["http://127.0.0.1:$port/index.json"]}}

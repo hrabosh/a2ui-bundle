@@ -68,6 +68,34 @@ jobs:
             --with="symfony/framework-bundle:$SYMFONY"
       - run: composer check
       - run: php examples/render.php
+      - name: Load pinned A2UI 1.0 schemas
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: a2ui-project/a2ui
+          ref: dcc9f1820f6daacb2b8cd78ef2aa630c7f517651
+          path: var/upstream
+          sparse-checkout: specification/v1_0/json
+          persist-credentials: false
+      - run: php tests/protocol.php var/upstream/specification/v1_0/json
       - name: Install both recipes in a clean Flex consumer
         if: matrix.symfony == '8.*'
         run: sh tests/flex.sh
+
+  release:
+    name: Publish v0.1.0
+    needs: [quality, demo]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release v0.1.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.1.0" --jq .object.sha)" = "$GITHUB_SHA"
+            exit
+          fi
+          gh release create v0.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.1.0" --notes "First experimental Symfony release. Includes scoped Doctrine resources, field visibility, presentation metadata, Maker commands and a tested A2UI 1.0 subset."

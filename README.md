@@ -12,6 +12,10 @@ Build [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) views from Symfony c
 
 [Install with Symfony Flex, share dashboards and use the profiler](docs/workspaces.md)
 
+## New in 0.1.0
+
+[Generate a scoped source or component](docs/doctrine.md#schema-driven-dashboards) and use field metadata to build a dashboard. CI checks the example message envelopes against pinned upstream JSON schemas. This is a profile check, not full protocol certification.
+
 ## Try it locally
 
 From the project root, choose either Docker Compose or a local PHP installation.

@@ -24,6 +24,7 @@ final class FixtureKernel extends Kernel
     public function registerBundles(): iterable
     {
         yield new FrameworkBundle();
+        yield new \Symfony\Bundle\MakerBundle\MakerBundle();
         yield new TwigBundle();
         yield new HraboshA2uiBundle();
     }

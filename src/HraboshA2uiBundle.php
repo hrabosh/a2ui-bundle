@@ -125,6 +125,12 @@ final class HraboshA2uiBundle extends AbstractBundle
             ]);
             $builder->setAlias(SurfaceGeneratorInterface::class, 'hrabosh_a2ui.generator')->setPublic(false);
         }
+        $bundles = $builder->hasParameter('kernel.bundles') ? $builder->getParameter('kernel.bundles') : [];
+        if (is_array($bundles) && isset($bundles['MakerBundle'])) {
+            foreach ([Maker\MakeSource::class, Maker\MakeComponent::class] as $maker) {
+                $builder->register($maker, $maker)->addTag('maker.command');
+            }
+        }
         $builder->getDefinition('hrabosh_a2ui.catalog')->setArguments([[], $config['max_components']]);
         $builder->getDefinition('hrabosh_a2ui.decoder')->setArguments([$config['max_bytes'], $config['max_components']]);
         $builder->getDefinition('hrabosh_a2ui.tree_builder')->setArguments([[], $config['max_depth']]);

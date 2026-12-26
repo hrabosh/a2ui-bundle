@@ -18,10 +18,10 @@ For a Symfony application with Flex 2.12 or later, add our recipe endpoint befor
 ```
 
 ```sh
-composer require hrabosh/a2ui-bundle:dev-main hrabosh/a2ui-ux:dev-main
+composer require hrabosh/a2ui-bundle:^0.1 hrabosh/a2ui-ux:^0.1
 ```
 
-Omit the second package for core only. The 0.1 recipes use the dev-main aliases. They register both bundles and create `config/packages/hrabosh_a2ui.yaml` and `config/packages/hrabosh_a2ui_ux.yaml`. Review the generated changes and commit the lock files. Existing projects can merge the files manually. For reproducible deployments pin the index URL to a reviewed commit instead of main. This is a project-maintained endpoint outside the central Symfony catalog. Test the manifests with `sh tests/flex.sh`.
+Omit the second package for core only. The recipes target 0.1. They register both bundles and create `config/packages/hrabosh_a2ui.yaml` and `config/packages/hrabosh_a2ui_ux.yaml`. Review the generated changes and commit the lock files. Existing projects can merge the files manually. For reproducible deployments pin the index URL to a reviewed commit instead of main. This is a project-maintained endpoint outside the central Symfony catalog. Test the manifests with `sh tests/flex.sh`.
 
 Use the [UX installation instructions](https://github.com/hrabosh/a2ui-ux#install) for Stimulus registration and styles. Register your own authenticated data endpoint. Credentials, database access and routes remain opt-in.
 

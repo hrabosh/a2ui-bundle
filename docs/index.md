@@ -2,10 +2,10 @@
 
 ## Installation
 
-[Install from Packagist](https://packagist.org/packages/hrabosh/a2ui-bundle) on PHP 8.5+ with Symfony 7.4 or 8.x. The package currently tracks the development branch.
+[Install from Packagist](https://packagist.org/packages/hrabosh/a2ui-bundle) on PHP 8.5+ with Symfony 7.4 or 8.x.
 
 ```sh
-composer require hrabosh/a2ui-bundle:dev-main symfony/twig-bundle
+composer require hrabosh/a2ui-bundle:^0.1 symfony/twig-bundle
 ```
 
 Commit the application's lock file. **Upgrading from the first renderer?** Require `symfony/twig-bundle` explicitly in the application for HTML rendering. It is now optional so a server can expose the catalog without installing TwigBundle. Check `config/bundles.php` for both bundles and add any missing entries.

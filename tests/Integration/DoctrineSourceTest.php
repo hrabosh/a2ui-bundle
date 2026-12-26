@@ -27,7 +27,7 @@ final class Purchase
         public int $tenant,
         #[ORM\Column, Field(filterable: true, searchable: true, groupable: true)]
         public string $city,
-        #[ORM\Column, Field(sortable: true, aggregates: ['sum', 'avg', 'min', 'max'])]
+        #[ORM\Column, Field(sortable: true, label: 'Order value', currency: 'CZK', precision: 2, aggregates: ['sum', 'avg', 'min', 'max'])]
         public int $amount,
     ) {
     }
@@ -51,6 +51,29 @@ final class DoctrineSourceTest extends TestCase
         $scope = $manager->createQueryBuilder()->select('p')->from(Purchase::class, 'p')->where('p.tenant = :tenant')->setParameter('tenant', 1);
         $this->scope = $scope;
         $this->source = new DoctrineSource($scope);
+    }
+
+    public function testSchemaOnlyDiscoveryAndFormatting(): void
+    {
+        $resource = new class ($this->scope) extends \Hrabosh\A2uiBundle\Doctrine\DoctrineResource {
+            public function __construct(private \Doctrine\ORM\QueryBuilder $scope)
+            {
+            }
+
+            protected function source(): DoctrineSource
+            {
+                return new DoctrineSource($this->scope);
+            }
+        };
+        self::assertSame(['schema' => $resource->aiSchema()], $resource->read());
+        $amount = $resource->schema()['amount'];
+        self::assertIsArray($amount);
+        self::assertSame('Order value', $amount['label']);
+        self::assertSame('CZK', $amount['currency']);
+        self::assertSame(2, $amount['precision']);
+        self::assertSame(3, $resource->query([])['total']);
+        $this->expectException(\InvalidArgumentException::class);
+        new Field(currency: 'EUR', unit: 'kg');
     }
 
     public function testPrivateSchemaAndContextualFilters(): void

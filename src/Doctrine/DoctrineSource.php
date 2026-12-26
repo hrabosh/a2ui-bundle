@@ -55,12 +55,13 @@ final readonly class DoctrineSource implements QueryableSourceInterface
             }
             $type = $metadata->getTypeOfField($name);
             $number = in_array($type, ['integer', 'smallint', 'bigint', 'float', 'decimal'], true);
-            if ((!$number && !in_array($type, ['string', 'ascii_string', 'text', 'boolean'], true))
-                || (!$number && $field->aggregates) || ($field->searchable && !in_array($type, ['string', 'ascii_string', 'text'], true))) {
+            if ((!$number && !in_array($type, ['string', 'ascii_string', 'text', 'boolean', 'date', 'date_immutable', 'datetime', 'datetime_immutable'], true))
+                || (!$number && ($field->aggregates || null !== $field->unit || null !== $field->currency || null !== $field->precision)) || ($field->searchable && !in_array($type, ['string', 'ascii_string', 'text'], true))) {
                 throw new \InvalidArgumentException('Unsupported field or aggregation: ' . $name);
             }
             $fields[$name] = $field;
-            $schema[$name] = ['type' => $type] + array_diff_key(get_object_vars($field), ['permission' => true, 'exposeToAi' => true]);
+            $label = $field->label ?? ucfirst(strtolower(preg_replace('/(?<=[a-z0-9])(?=[A-Z])|_+/', ' ', $name) ?? $name));
+            $schema[$name] = ['type' => $type, 'label' => $label] + array_diff_key(get_object_vars($field), ['permission' => true, 'exposeToAi' => true]);
         }
         if (!isset($fields[$this->identifier])) {
             throw new \InvalidArgumentException('Expose a single scalar identifier.');
@@ -185,6 +186,9 @@ final readonly class DoctrineSource implements QueryableSourceInterface
             }
             $row = [];
             foreach ($record as $key => $value) {
+                if ($value instanceof \DateTimeInterface) {
+                    $value = $value->format('Y-m-d H:i:s');
+                }
                 if (!is_string($key) || (!is_scalar($value) && null !== $value)) {
                     throw new \UnexpectedValueException('Expected named scalar.');
                 }
